@@ -36,6 +36,13 @@ export function Grid({ kind, title, filter, embedded }: { kind: Kind; title: str
   const [sort, setSort] = useState(filter.sort || 'added');
   const [sub, setSub] = useState(0);
   const mobile = useMediaQuery('(max-width: 760px)') && !isTvMode();
+  // the window's width: the embedded grid's cards follow Home's shelves (10vw)
+  const [vw, setVw] = useState(window.innerWidth);
+  useEffect(() => {
+    const on = () => setVw(window.innerWidth);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
   const prefs = langPrefs(profile);
   const key = JSON.stringify([profile.id, kind, filter, sort, hideAdult, prefs, sub]);
   const fresh = useAsync(() => searchWorker().grid(profile.id, kind, { ...filter, sort }, hideAdult, prefs, sub),
@@ -65,9 +72,9 @@ export function Grid({ kind, title, filter, embedded }: { kind: Kind; title: str
     }} />
     <div className="container" style={{ paddingTop: 12 }}>
       {!ids ? <div className="spinner big" style={{ margin: '60px auto' }} /> : !ids.length ? <div className="empty">{t('common.empty')}</div> :
-        // Home's categories (embedded): cards half the size, as many on screen as in Home's shelves on a TV
-        <VirtualGridRows className={embedded && !mobile ? 'vgrid small' : 'vgrid'} items={ids} minWidth={mobile ? 104 : embedded ? 85 : 170}
-          aspect={2 / 3} extraHeight={embedded && !mobile ? 40 : 52} gap={mobile ? 10 : embedded ? 12 : 18} row={slice => <CatalogRow kind={kind} ids={slice} />} />}
+        // Home's categories (embedded): cards the size of Home's shelves (.home-shelves --card-w: clamp(96px, 10vw, 160px))
+        <VirtualGridRows className="vgrid" items={ids} minWidth={mobile ? 104 : embedded ? Math.min(160, Math.max(96, vw * 0.1)) : 170}
+          aspect={2 / 3} extraHeight={52} gap={mobile ? 10 : embedded ? Math.min(18, Math.max(10, vw * 0.011)) : 18} row={slice => <CatalogRow kind={kind} ids={slice} />} />}
     </div>
   </div>;
 }

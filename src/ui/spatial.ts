@@ -67,7 +67,19 @@ export function focusEl(el: HTMLElement | null | undefined, scroll = true) {
     const box = scrollParent(el);
     if (box) return box.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
   }
-  el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  // Home's category bar: Home itself puts it under the top bar (toBar); only the strip scrolls sideways
+  // (scrollIntoView would move the page to honour its scroll-padding, then toBar back: a jolt on each move)
+  const strip = el.closest<HTMLElement>('.home-cats');
+  if (strip) {
+    const s = strip.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+    const dx = r.left < s.left + pad ? r.left - s.left - pad : r.right > s.right - pad ? r.right - s.right + pad : 0;
+    if (dx) strip.scrollBy({ left: dx, behavior: smooth ? 'smooth' : 'auto' });
+    return;
+  }
+  // Home's shelves: the focused card's row is centred vertically on screen (better view of the row)
+  const block = el.closest('.home-shelves') ? 'center' : 'nearest';
+  el.scrollIntoView({ block, inline: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
 }
 function scrollParent(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
