@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useApp } from '@/state/store';
 import { ProfilePicker } from '@/ui/screens/Profiles';
 import { Onboarding } from '@/ui/screens/Onboarding';
@@ -7,6 +7,7 @@ import { VoiceControl } from '@/ui/voice/VoiceControl';
 import { Sheet } from '@/ui/components/Overlay';
 import { t } from '@/core/i18n';
 import { quitApp } from './services';
+import { hideSplash } from './splash';
 
 const Player = lazy(() => import('@/ui/screens/Player').then((m) => ({ default: m.Player })));
 
@@ -16,14 +17,12 @@ export function App() {
   const toasts = useApp((s) => s.toasts);
   const launching = useApp((s) => s.launching);
   const exitAsk = useApp((s) => s.exitAsk);
+  // while booting, the animated splash from index.html stays on screen
+  useEffect(() => {
+    if (screen !== 'boot') hideSplash();
+  }, [screen]);
   return (
     <>
-      {screen === 'boot' && (
-        <div className="center-screen">
-          <Logo />
-          <div className="spinner big" style={{ marginTop: 24 }} />
-        </div>
-      )}
       {screen === 'profiles' && <ProfilePicker />}
       {screen === 'onboarding' && <Onboarding />}
       {screen === 'app' && <Shell />}
@@ -75,12 +74,23 @@ export function Logo({ size = 1 }: { size?: number }) {
   );
 }
 
-/** Brand mark: green rounded square with a dark play triangle */
+/**
+ * Brand mark ("Billes"): an equilateral play triangle of 15 staggered dots on a dark rounded square,
+ * centroid on the centre. Same geometry as scripts/brand-icons.mjs and the splash in index.html.
+ */
+const MARK_DOTS = (() => {
+  const n = 5, step = 7.4, h = Math.sqrt(3) / 2, cx = ((n - 1) * h * step) / 3, cy = ((n - 1) * step) / 2;
+  const dots: { x: number; y: number; tip: boolean }[] = [];
+  for (let c = 0; c < n; c++) for (let i = 0; i < n - c; i++) dots.push({ x: 32 + c * h * step - cx, y: 32 + (c / 2 + i) * step - cy, tip: c === n - 1 });
+  return dots;
+})();
+
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="16" fill="var(--accent, #4fe3a8)" />
-      <path d="M22.58 20.75c0-2 2.2-3.2 3.9-2.1l17.4 11.2c1.5 1 1.5 3.3 0 4.3L26.48 45.35c-1.7 1.1-3.9-.1-3.9-2.1z" fill="#0d1f19" />
+      <rect width="64" height="64" rx="16" fill="#0e1512" />
+      <rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="none" stroke="#4fe3a8" strokeOpacity=".2" />
+      {MARK_DOTS.map((d, k) => <circle key={k} cx={d.x} cy={d.y} r={3.034} fill={d.tip ? '#b6f5da' : '#4fe3a8'} />)}
     </svg>
   );
 }

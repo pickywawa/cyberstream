@@ -6,8 +6,80 @@
     <meta name="theme-color" content="#0b0b0d" />
     <link rel="icon" href="/icon.svg" />
     <title>Cyberstream</title>
+    <!--
+      Animated splash, inline so it paints on the very first frame (before JS, wasm and the app CSS).
+      Only transform and opacity are animated, on plain elements: they run on the compositor, so they
+      stay smooth on weak TVs even while the main thread is busy starting the app.
+      src/app/splash.ts fades it out once the first real screen is ready.
+      Dot geometry comes from scripts/brand-icons.mjs (equilateral triangle, centroid on the centre).
+    -->
+    <style>
+      html, body { background: #0b0b0d; margin: 0; }
+      #splash { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center;
+        background: #0b0b0d; overflow: hidden; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+      #splash.out { animation: sp-out .45s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+      #splash .glow { position: absolute; left: 50%; top: 50%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
+        background: radial-gradient(circle, rgba(79,227,168,.26) 0%, rgba(79,227,168,.07) 40%, rgba(79,227,168,0) 70%);
+        opacity: 0; transform: scale(.5);
+        animation: sp-glow 1s .15s cubic-bezier(.2,.8,.2,1) forwards, sp-breathe 2.4s 1.6s ease-in-out infinite alternate; }
+      #splash .lockup { position: relative; display: flex; flex-direction: column; align-items: center; }
+      #splash .mark { position: relative; width: 20vmin; height: 20vmin; border-radius: 5vmin; background: #0e1512; overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(79,227,168,.2); opacity: 0; transform: scale(.6);
+        animation: sp-pop .6s cubic-bezier(.34,1.56,.64,1) forwards; }
+      #splash .mark i { position: absolute; width: 9.481%; height: 9.481%; opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(.2); animation: sp-dot .55s var(--d) cubic-bezier(.34,1.5,.64,1) forwards; }
+      #splash .mark b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; background: #4fe3a8;
+        animation: sp-pulse 1.8s var(--p) ease-in-out infinite; }
+      #splash .mark .tip b { background: #b6f5da; }
+      #splash .shine { position: absolute; top: -20%; left: 0; width: 40%; height: 140%;
+        background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.28), rgba(255,255,255,0));
+        transform: translateX(-160%) rotate(20deg); animation: sp-shine .7s 1.05s cubic-bezier(.4,0,.2,1) forwards; }
+      #splash .word { display: flex; margin-top: 4.5vmin; font-size: 7vmin; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+      #splash .word span { display: block; overflow: hidden; padding: 0 .02em .08em; }
+      #splash .word em { display: block; font-style: normal; transform: translateY(110%); animation: sp-rise .6s cubic-bezier(.2,.8,.2,1) forwards; }
+      #splash .w1 em { color: #f4f4f6; animation-delay: .8s; }
+      #splash .w2 em { color: #4fe3a8; animation-delay: .92s; }
+      @keyframes sp-pop { 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+      @keyframes sp-dot { 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+      @keyframes sp-pulse { 0%, 30%, 100% { transform: scale(1); opacity: 1; } 12% { transform: scale(1.22); opacity: .75; } }
+      @keyframes sp-shine { to { transform: translateX(330%) rotate(20deg); } }
+      @keyframes sp-rise { to { transform: translateY(0); } }
+      @keyframes sp-glow { to { opacity: 1; transform: scale(1); } }
+      @keyframes sp-breathe { from { opacity: 1; transform: scale(1); } to { opacity: .55; transform: scale(.92); } }
+      @keyframes sp-out { to { opacity: 0; transform: scale(1.06); } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .glow, #splash .mark, #splash .mark i, #splash .mark b, #splash .word em { animation: none; opacity: 1; transform: none; }
+        #splash .shine { display: none; }
+        #splash.out { animation-duration: .2s; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="lockup">
+        <div class="mark">
+          <i style="left:31.908%;top:22.134%;--d:.35s;--tx:-5vmin;--ty:-1vmin;--p:1.7s"><b></b></i>
+          <i style="left:31.908%;top:33.697%;--d:.37s;--tx:-7.25vmin;--ty:-.333vmin;--p:1.7s"><b></b></i>
+          <i style="left:31.908%;top:45.259%;--d:.39s;--tx:-5.75vmin;--ty:.333vmin;--p:1.7s"><b></b></i>
+          <i style="left:31.908%;top:56.822%;--d:.41s;--tx:-8vmin;--ty:1vmin;--p:1.7s"><b></b></i>
+          <i style="left:31.908%;top:68.384%;--d:.43s;--tx:-6.5vmin;--ty:-1vmin;--p:1.7s"><b></b></i>
+          <i style="left:41.922%;top:27.916%;--d:.44s;--tx:-6.5vmin;--ty:1vmin;--p:1.78s"><b></b></i>
+          <i style="left:41.922%;top:39.478%;--d:.46s;--tx:-5vmin;--ty:-1vmin;--p:1.78s"><b></b></i>
+          <i style="left:41.922%;top:51.041%;--d:.48s;--tx:-7.25vmin;--ty:-.333vmin;--p:1.78s"><b></b></i>
+          <i style="left:41.922%;top:62.603%;--d:.5s;--tx:-5.75vmin;--ty:.333vmin;--p:1.78s"><b></b></i>
+          <i style="left:51.935%;top:33.697%;--d:.53s;--tx:-8vmin;--ty:.333vmin;--p:1.86s"><b></b></i>
+          <i style="left:51.935%;top:45.259%;--d:.55s;--tx:-6.5vmin;--ty:1vmin;--p:1.86s"><b></b></i>
+          <i style="left:51.935%;top:56.822%;--d:.57s;--tx:-5vmin;--ty:-1vmin;--p:1.86s"><b></b></i>
+          <i style="left:61.948%;top:39.478%;--d:.62s;--tx:-5.75vmin;--ty:-.333vmin;--p:1.94s"><b></b></i>
+          <i style="left:61.948%;top:51.041%;--d:.64s;--tx:-8vmin;--ty:.333vmin;--p:1.94s"><b></b></i>
+          <i class="tip" style="left:71.962%;top:45.259%;--d:.71s;--tx:-7.25vmin;--ty:-1vmin;--p:2.02s"><b></b></i>
+          <div class="shine"></div>
+        </div>
+        <div class="word"><span class="w1"><em>Cyber</em></span><span class="w2"><em>stream</em></span></div>
+      </div>
+    </div>
+    <script>window.__splashT = performance.now();</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

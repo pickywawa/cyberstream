@@ -506,6 +506,7 @@
   "settings.theme": "थीम",
   "settings.accent": "एक्सेंट रंग",
   "settings.performance": "परफ़ॉर्मेंस मोड (इफ़ेक्ट बंद)",
+  "settings.splashSound": "शुरू होने की ध्वनि",
   "settings.askProfile": "शुरू में प्रोफ़ाइल पूछें",
   "settings.addSource": "स्रोत जोड़ें",
   "settings.priority": "प्राथमिकता {n}",

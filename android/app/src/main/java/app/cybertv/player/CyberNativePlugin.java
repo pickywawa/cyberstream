@@ -465,6 +465,13 @@ public class CyberNativePlugin extends Plugin {
         return !tv && c.smallestScreenWidthDp < 600 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     }
 
+    /** Launch sound on / off (read natively at the next start, see SplashSound) */
+    @PluginMethod
+    public void setSplashSound(PluginCall call) {
+        SplashSound.setEnabled(getContext(), Boolean.TRUE.equals(call.getBoolean("on", true)));
+        call.resolve();
+    }
+
     @PluginMethod
     public void setImmersive(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));

@@ -4,8 +4,10 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -15,6 +17,19 @@ public class MainActivity extends BridgeActivity {
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0b0b0d"));
         // phones: portrait everywhere except in the player (which asks for landscape itself)
         setRequestedOrientation(CyberNativePlugin.appOrientation(this));
+        // launch sound, started when the WebView first paints, i.e. when the animated splash appears
+        if (savedInstanceState == null && SplashSound.enabled(this)) {
+            bridge.addWebViewListener(new WebViewListener() {
+                private boolean played;
+
+                @Override
+                public void onPageCommitVisible(WebView view, String url) {
+                    if (played) return;
+                    played = true;
+                    SplashSound.play(MainActivity.this);
+                }
+            });
+        }
     }
 
     /**

@@ -506,6 +506,7 @@
   "settings.theme": "Tema",
   "settings.accent": "Warna aksen",
   "settings.performance": "Mode performa (menonaktifkan efek)",
+  "settings.splashSound": "Suara saat dibuka",
   "settings.askProfile": "Tanyakan profil saat memulai",
   "settings.addSource": "Tambah sumber",
   "settings.priority": "Prioritas {n}",

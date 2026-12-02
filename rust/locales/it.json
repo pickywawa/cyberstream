@@ -506,6 +506,7 @@
   "settings.theme": "Tema",
   "settings.accent": "Colore principale",
   "settings.performance": "Modalità prestazioni (disattiva gli effetti)",
+  "settings.splashSound": "Suono all’avvio",
   "settings.askProfile": "Chiedi il profilo all’avvio",
   "settings.addSource": "Aggiungi una sorgente",
   "settings.priority": "Priorità {n}",

@@ -506,6 +506,7 @@
   "settings.theme": "Тема",
   "settings.accent": "Акцентный цвет",
   "settings.performance": "Режим производительности (отключает эффекты)",
+  "settings.splashSound": "Звук при запуске",
   "settings.askProfile": "Спрашивать профиль при запуске",
   "settings.addSource": "Добавить источник",
   "settings.priority": "Приоритет {n}",

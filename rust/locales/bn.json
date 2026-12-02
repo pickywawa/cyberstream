@@ -506,6 +506,7 @@
   "settings.theme": "থিম",
   "settings.accent": "অ্যাকসেন্ট রং",
   "settings.performance": "পারফরম্যান্স মোড (ইফেক্ট বন্ধ)",
+  "settings.splashSound": "চালু হওয়ার শব্দ",
   "settings.askProfile": "শুরুতে প্রোফাইল জিজ্ঞেস করুন",
   "settings.addSource": "উৎস যোগ করুন",
   "settings.priority": "অগ্রাধিকার {n}",

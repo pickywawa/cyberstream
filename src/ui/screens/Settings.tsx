@@ -152,6 +152,16 @@ function AppearanceSection() {
           applyTheme(profile.theme, profile.accent, v);
         }}
       />
+      {isAndroidApp && (
+        <Toggle
+          label={t('settings.splashSound')}
+          on={settings.splashSound}
+          onChange={(v) => {
+            update({ splashSound: v });
+            void CyberNative.setSplashSound({ on: v }).catch(() => {});
+          }}
+        />
+      )}
     </div>
   );
 }

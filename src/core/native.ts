@@ -52,6 +52,8 @@ export interface CyberNativePlugin {
   speech(o: { lang: string; prompt?: string }): Promise<{ text: string; alternatives?: string[] }>;
   setOrientation(o: { mode: 'landscape' | 'portrait' | 'auto' }): Promise<void>;
   setImmersive(o: { on: boolean }): Promise<void>;
+  /** launch sound played with the splash (Android) */
+  setSplashSound(o: { on: boolean }): Promise<void>;
 
   playerOpen(o: { url: string; startMs?: number; live?: boolean; audioLang?: string; subLang?: string }): Promise<void>;
   clearImageCache(): Promise<void>;

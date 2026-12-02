@@ -506,6 +506,7 @@
   "settings.theme": "تھیم",
   "settings.accent": "نمایاں رنگ",
   "settings.performance": "کارکردگی موڈ (اثرات بند)",
+  "settings.splashSound": "شروع ہونے کی آواز",
   "settings.askProfile": "شروع میں پروفائل پوچھیں",
   "settings.addSource": "ذریعہ شامل کریں",
   "settings.priority": "ترجیح {n}",

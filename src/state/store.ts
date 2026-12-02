@@ -56,6 +56,8 @@ export interface GlobalSettings {
   liveBuffer: number;
   /** also for the IPTV source's channels (their HLS output starts much slower than their direct stream) */
   liveBufferIptv: boolean;
+  /** Android: sound played with the launch splash */
+  splashSound: boolean;
 }
 
 export interface SearchPick {
@@ -88,6 +90,7 @@ const DEFAULT_SETTINGS: GlobalSettings = {
   recentPicks: [],
   liveBuffer: 30,
   liveBufferIptv: false,
+  splashSound: true,
 };
 
 function loadSettings(): GlobalSettings {

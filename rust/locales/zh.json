@@ -506,6 +506,7 @@
   "settings.theme": "主题",
   "settings.accent": "强调色",
   "settings.performance": "性能模式（关闭特效）",
+  "settings.splashSound": "启动音效",
   "settings.askProfile": "启动时询问用户",
   "settings.addSource": "添加来源",
   "settings.priority": "优先级 {n}",

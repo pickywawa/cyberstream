@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- App background: matches the bg colour of src/styles/app.css and the inline web splash. -->
+    <color name="cyber_bg">#0B0B0D</color>
+
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
         <!-- Customize your theme here. -->
@@ -9,14 +12,21 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
+    <!-- Theme set by Capacitor's BridgeActivity right after launch: dark window so nothing flashes white
+         before the WebView paints the animated splash from index.html. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/cyber_bg</item>
     </style>
 
-
+    <!-- Launch theme: a plain dark screen (no icon), so the system splash blends into the web splash,
+         which plays the logo animation. Android 12+ needs an icon: a transparent one is used. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/cyber_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowBackground">@color/cyber_bg</item>
     </style>
 </resources>

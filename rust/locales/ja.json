@@ -506,6 +506,7 @@
   "settings.theme": "テーマ",
   "settings.accent": "アクセントカラー",
   "settings.performance": "パフォーマンスモード（エフェクトを無効化）",
+  "settings.splashSound": "起動音",
   "settings.askProfile": "起動時にプロフィールを尋ねる",
   "settings.addSource": "ソースを追加",
   "settings.priority": "優先度 {n}",

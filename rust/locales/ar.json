@@ -506,6 +506,7 @@
   "settings.theme": "السمة",
   "settings.accent": "لون التمييز",
   "settings.performance": "وضع الأداء (يعطّل التأثيرات)",
+  "settings.splashSound": "صوت بدء التشغيل",
   "settings.askProfile": "السؤال عن الملف الشخصي عند التشغيل",
   "settings.addSource": "إضافة مصدر",
   "settings.priority": "الأولوية {n}",
