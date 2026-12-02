@@ -458,6 +458,8 @@
   "detail.similar": "Títulos similares",
   "detail.season": "Temporada {n}",
   "detail.seasonCount": "Temporada de {n} episodios",
+  "detail.seasonDone": "Temporada terminada",
+  "detail.watched": "Visto",
   "detail.episode": "Episodio {n}",
   "detail.cast": "Reparto",
   "detail.director": "Dirección",

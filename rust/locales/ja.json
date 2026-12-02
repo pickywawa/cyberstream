@@ -458,6 +458,8 @@
   "detail.similar": "似ている作品",
   "detail.season": "シーズン {n}",
   "detail.seasonCount": "全 {n} 話のシーズン",
+  "detail.seasonDone": "シーズン視聴済み",
+  "detail.watched": "視聴済み",
   "detail.episode": "第 {n} 話",
   "detail.cast": "出演",
   "detail.director": "監督",

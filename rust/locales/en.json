@@ -458,6 +458,8 @@
   "detail.similar": "More like this",
   "detail.season": "Season {n}",
   "detail.seasonCount": "Season of {n} episodes",
+  "detail.seasonDone": "Season finished",
+  "detail.watched": "Watched",
   "detail.episode": "Episode {n}",
   "detail.cast": "Starring",
   "detail.director": "Director",

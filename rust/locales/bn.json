@@ -458,6 +458,8 @@
   "detail.similar": "একই ধরনের শিরোনাম",
   "detail.season": "সিজন {n}",
   "detail.seasonCount": "{n} পর্বের সিজন",
+  "detail.seasonDone": "সিজন শেষ",
+  "detail.watched": "দেখা হয়েছে",
   "detail.episode": "পর্ব {n}",
   "detail.cast": "অভিনয়ে",
   "detail.director": "পরিচালক",

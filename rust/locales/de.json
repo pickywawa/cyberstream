@@ -458,6 +458,8 @@
   "detail.similar": "Ähnliche Titel",
   "detail.season": "Staffel {n}",
   "detail.seasonCount": "Staffel mit {n} Folgen",
+  "detail.seasonDone": "Staffel beendet",
+  "detail.watched": "Gesehen",
   "detail.episode": "Folge {n}",
   "detail.cast": "Mit",
   "detail.director": "Regie",

@@ -458,6 +458,8 @@
   "detail.similar": "Похожее",
   "detail.season": "Сезон {n}",
   "detail.seasonCount": "Сезон из {n} серий",
+  "detail.seasonDone": "Сезон просмотрен",
+  "detail.watched": "Просмотрено",
   "detail.episode": "Серия {n}",
   "detail.cast": "В ролях",
   "detail.director": "Режиссёр",

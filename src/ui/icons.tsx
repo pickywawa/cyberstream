@@ -21,6 +21,7 @@ export const IcPause = S('M6 4h4v16H6zM14 4h4v16h-4z', true);
 export const IcBack10 = S('M3 12a9 9 0 1 0 3-6.7M3 4v5h5M10 15V9l-2 1M15 9a2 2 0 0 1 2 2v2a2 2 0 0 1-4 0v-2a2 2 0 0 1 2-2z');
 export const IcFwd10 = S('M21 12a9 9 0 1 1-3-6.7M21 4v5h-5M10 15V9l-2 1M15 9a2 2 0 0 1 2 2v2a2 2 0 0 1-4 0v-2a2 2 0 0 1 2-2z');
 export const IcRestart = S('M4 4v6h6M4.5 15a8 8 0 1 0 1.9-8.3L4 10');
+export const IcPower = S('M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0');
 export const IcClose = S('M6 6l12 12M18 6 6 18');
 export const IcChevronRight = S('M9 6l6 6-6 6');
 export const IcChevronLeft = S('M15 6l-6 6 6 6');

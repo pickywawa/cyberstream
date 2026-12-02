@@ -4,7 +4,7 @@ import { focusFirst } from '../spatial';
 import { IcCheck } from '../icons';
 
 /** Modal sheet that traps D-pad focus and closes on Back */
-export function Sheet({ title, onClose, children, bottom = true }: { title?: ReactNode; onClose: () => void; children: ReactNode; bottom?: boolean }) {
+export function Sheet({ title, onClose, children, bottom = true, className }: { title?: ReactNode; onClose: () => void; children: ReactNode; bottom?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const prev = useRef<Element | null>(document.activeElement);
   useEffect(() => {
@@ -30,7 +30,7 @@ export function Sheet({ title, onClose, children, bottom = true }: { title?: Rea
   }, [onClose]);
   return createPortal(
     <div className={`overlay ${bottom ? 'bottom' : ''}`} onClick={(e) => e.target === e.currentTarget && onClose()} data-scope ref={ref} data-sheet>
-      <div className="sheet" role="dialog">
+      <div className={`sheet ${className ?? ''}`} role="dialog">
         {title && <h3>{title}</h3>}
         {children}
       </div>

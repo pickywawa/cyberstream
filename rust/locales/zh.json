@@ -458,6 +458,8 @@
   "detail.similar": "相似内容",
   "detail.season": "第 {n} 季",
   "detail.seasonCount": "共 {n} 集",
+  "detail.seasonDone": "本季已看完",
+  "detail.watched": "已看",
   "detail.episode": "第 {n} 集",
   "detail.cast": "主演",
   "detail.director": "导演",

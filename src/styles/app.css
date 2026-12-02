@@ -372,8 +372,14 @@ html.tv .rail-head a, html.tv .rail-head button { display: none; }
 .ep .play-ov svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
 .ep:hover { background: var(--surface); }
 .mobile .ep { width: 74vw; }
-.season-btns { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 var(--gutter); margin: 16px 0; }
-.season-btn { min-width: 48px; height: 40px; padding: 0 12px; border-radius: 4px; background: var(--surface-2); font-weight: 700; }
+.season-btns { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding: 4px var(--gutter); margin: 12px 0; scrollbar-width: none; }
+.season-btns::-webkit-scrollbar { display: none; }
+.season-btn { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+.season-btn:hover { background: var(--surface-hover); }
+.ep .ep-seen { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.72); color: var(--accent); font-size: 0.75rem; font-weight: 700; }
+.ep .ep-seen svg { width: 14px; height: 14px; }
+.ep.seen .thumb img { opacity: 0.6; }
+@media (max-width: 380px) { .detail-hero .ep-tag { display: none; } }
 .season-btn.active { background: var(--text); color: var(--bg); }
 
 /* ───────────── Live TV ───────────── */
@@ -496,6 +502,27 @@ textarea.input { height: auto; min-height: 90px; padding: 12px 14px; resize: ver
 .menu button .chk { margin-left: auto; color: var(--accent); }
 .mobile .overlay.bottom { place-items: end stretch; padding: 0; }
 .mobile .overlay.bottom .sheet { width: 100%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: calc(22px + var(--sab)); }
+/* exit confirmation (Back at the root on Android) */
+.overlay:has(.exit-sheet) { background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.85)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.perf .overlay:has(.exit-sheet) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sheet.exit-sheet {
+  position: relative; width: min(400px, 100%); padding: 34px 26px 24px; text-align: center; overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%), var(--bg-elev);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  animation: exit-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.exit-mark { width: 68px; height: 68px; margin: 0 auto 18px; border-radius: 18px; box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 22%, transparent); }
+.exit-mark svg { display: block; width: 100%; height: 100%; }
+.sheet.exit-sheet h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 26px; }
+.exit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.exit-actions .btn { width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; }
+.exit-actions .btn svg { width: 20px; height: 20px; }
+.exit-actions .exit-quit { background: color-mix(in srgb, #ff5b6e 16%, var(--surface-2)); color: #ff8593; }
+.exit-actions .exit-quit:hover { background: color-mix(in srgb, #ff5b6e 26%, var(--surface-2)); }
+.exit-actions .btn[data-f]:focus-visible, .kbd .exit-actions .btn[data-f]:focus { box-shadow: none; background: var(--text); color: var(--bg); }
+.exit-actions .exit-quit[data-f]:focus-visible, .kbd .exit-actions .exit-quit[data-f]:focus { background: #ff5b6e; color: #fff; }
+@keyframes exit-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
 .toasts { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 .toast { background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow); animation: fade 0.2s; }
 @keyframes fade { from { opacity: 0; } }

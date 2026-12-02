@@ -36,6 +36,8 @@ struct Detail {
     variants: usize,
     series: bool,
     resume_label: Option<String>,
+    /// series: what Lecture does ("resume", "next", "play", or "done" when the last episode was seen)
+    play_mode: Option<String>,
     playable: bool,
 }
 fn flags(
@@ -81,8 +83,11 @@ pub fn detail_header(raw: &str, lang: &str) -> Result<String, String> {
             i style=(format!("width:{}%",(p.position_sec/p.duration_sec.max(1.)*100.).min(100.))){}}
             div.small.muted style="margin-top:6px"{(t("player.resumeAt").replace("{time}",&duration(p.position_sec as u64)))}}}
         div.btn-row data-row style="margin-top:18px"{
-            button.btn.primary data-f data-autofocus disabled[d.series&&!d.playable] data-cmd="play"{(icon("play",""))" "
-                @if let Some(s)=d.resume_label{(t("detail.resume"))" "(s)}@else if resume.is_some(){(t("detail.resume"))}@else{(t("detail.play"))}}
+            button.btn.primary data-f data-autofocus disabled[d.series&&!d.playable] data-cmd="play"{
+                @if d.play_mode.as_deref()==Some("done"){(icon("check",""))" "(t("detail.seasonDone"))}
+                @else{(icon("play",""))" "
+                    @if let Some(s)=&d.resume_label{(t(if d.play_mode.as_deref()==Some("resume"){"detail.resume"}else{"detail.play"}))span.ep-tag{" "(s)}}
+                    @else if resume.is_some(){(t("detail.resume"))}@else{(t("detail.play"))}}}
             @if resume.is_some(){button.btn data-f data-cmd="restart"{(icon("restart",""))" "(t("detail.restart"))}}
             button.btn data-f data-cmd="favorite"{(icon(if d.fav{"check"}else{"plus"},""))" "(t(if d.fav{"detail.inList"}else{"detail.addList"}))}
             @if let Some(url)=it.trailer.filter(|u|u.starts_with("https://")||u.starts_with("http://")){a.btn data-f href=(url) target="_blank" rel="noreferrer"{(t("detail.trailer"))}}
@@ -143,16 +148,20 @@ pub fn series_panel(raw: &str, lang: &str) -> Result<String, String> {
         .iter()
         .max_by(|a, b| a.updated_at.total_cmp(&b.updated_at));
     let watched = last.and_then(|w| eps.iter().position(|ep| ep.id == w.item_id));
-    let target = match (last, watched) {
-        (Some(w), Some(i)) if !w.completed => Some((&eps[i], w.position_sec)),
-        (_, Some(i)) if i + 1 < eps.len() => Some((&eps[i + 1], 0.)),
-        _ => eps.first().map(|ep| (ep, 0.)),
+    // Lecture: the episode in progress, else the one after the last one seen; once the last episode
+    // is seen, the season is over (the button then starts that season again)
+    let (target, mode) = match (last, watched) {
+        (Some(w), Some(i)) if !w.completed => (Some((&eps[i], w.position_sec)), "resume"),
+        (Some(_), Some(i)) if i + 1 < eps.len() => (Some((&eps[i + 1], 0.)), "next"),
+        (Some(_), Some(i)) => (eps.iter().find(|e| e.season == eps[i].season).map(|ep| (ep, 0.)), "done"),
+        _ => (eps.first().map(|ep| (ep, 0.)), "play"),
     };
     let mut seasons: Vec<_> = eps.iter().map(|e| e.season).collect();
     seasons.sort_unstable();
     seasons.dedup();
     let season = data
         .season
+        .or_else(|| target.filter(|_| mode != "done").map(|(ep, _)| ep.season))
         .or_else(|| watched.map(|i| eps[i].season))
         .or_else(|| seasons.first().copied());
     let list: Vec<_> = eps.iter().filter(|ep| Some(ep.season) == season).collect();
@@ -163,13 +172,15 @@ pub fn series_panel(raw: &str, lang: &str) -> Result<String, String> {
        div.tabs.detail-tabs.container data-tabs data-row style="margin-top:10px"{button.tab.active[data.tab=="episodes"] data-f data-cmd="episodes"{(t("detail.episodes"))}
          @if !data.similar.is_empty(){button.tab.active[data.tab=="similar"] data-f data-cmd="similar"{(t("detail.similar"))}}}
        @if data.tab=="episodes"{
-           @if seasons.len()>1{div.season-btns data-tabs data-row{@for n in seasons{button.season-btn.active[Some(n)==season] data-f data-cmd=(format!("season:{n}")){"S"(n)}}}}
+           @if !seasons.is_empty(){div.season-btns data-tabs data-row data-scroll="seasons"{@for n in seasons{button.season-btn.active[Some(n)==season] data-f data-cmd=(format!("season:{n}")){(t("detail.season").replace("{n}",&n.to_string()))}}}}
            @if count>0{
                div.container.muted.small style="margin:6px 0 12px"{(t("detail.seasonCount").replace("{n}",&count.to_string()))}
                div.ep-list data-row data-scroll="episodes"{@for e in list{
                   @let w=state.get(e.id.as_str());
-                  button.ep data-f data-ep=(&e.id) data-cmd=(format!("episode:{}",e.id)){
+                  @let seen=w.is_some_and(|w|w.completed);
+                  button.ep.seen[seen] data-f data-ep=(&e.id) data-cmd=(format!("episode:{}",e.id)){
                     div.thumb{(Image{srcs:vec![e.still.clone(),data.backdrop.clone()],label:format!("{} {}",data.title,e.episode),..Default::default()}.markup())
+                    @if seen{span.ep-seen{(icon("check",""))(t("detail.watched"))}}
                     span.play-ov{(icon("play",""))}@if let Some(w)=w{div.progress{i style=(format!("width:{}%",if w.completed{100.}else{100.*w.position_sec/w.duration_sec.max(1.)})){} }}}
                     div{div style="font-weight:700;font-size:1.1rem"{(t("detail.episode").replace("{n}",&e.episode.to_string()))
                      @if !generic_episode(&e.title){" · "(episode_title(&e.title))}}
@@ -181,5 +192,5 @@ pub fn series_panel(raw: &str, lang: &str) -> Result<String, String> {
        }@else{div.grid.posters style="margin-top:16px"{@for s in &data.similar{(s.card("series").outer("poster"))}}}
     }.into_string();
     Ok(serde_json::json!({"html":html,"season":season,"count":count,"id":target.map(|(ep,_)|&ep.id),"at":target.map(|(_,at)|at).unwrap_or(0.),
-       "label":target.filter(|_|last.is_some()).map(|(ep,_)|format!("S{} E{}",ep.season,ep.episode))}).to_string())
+       "label":target.map(|(ep,_)|format!("S{} E{}",ep.season,ep.episode)),"mode":mode}).to_string())
 }

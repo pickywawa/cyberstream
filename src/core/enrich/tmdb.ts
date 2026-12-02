@@ -171,18 +171,33 @@ export class Tmdb {
     return (await this.trailers(kind, id))[0];
   }
 
-  /** YouTube videos of the title, best first: trailers, teasers, then the rest; the profile's language, English, then any */
+  /**
+   * YouTube videos of the title, best first: trailers, teasers, then the rest; the profile's language,
+   * English, then any. In the profile's language the dubbed version comes before the subtitled one
+   * (TMDB files a "[VOSTFR]" trailer, English sound, under French). A series without a trailer in the
+   * profile's language, or only subtitled ones, also gets its latest season's videos (TMDB often
+   * lists the recent dubbed trailers there).
+   */
   async trailers(kind: Kind, id: number): Promise<string[]> {
     const langShort = this.lang.slice(0, 2);
-    const r = await this.get<any>(`/${kind}/${id}/videos`, { include_video_language: `${langShort},en,null,fr,es,de,it,ja,ko,pt,hi,zh` });
-    let list: any[] = (r.results || []).filter((v: any) => v.site === 'YouTube' && v.key);
-    if (!list.length) list = ((await this.get<any>(`/${kind}/${id}/videos`, { language: 'en-US' })).results || []).filter((v: any) => v.site === 'YouTube' && v.key);
+    const yt = (r: any) => ((r?.results || []) as any[]).filter((v) => v.site === 'YouTube' && v.key);
+    const params = { include_video_language: `${langShort},en,null,fr,es,de,it,ja,ko,pt,hi,zh` };
+    let list = yt(await this.get<any>(`/${kind}/${id}/videos`, params));
+    if (!list.length) list = yt(await this.get<any>(`/${kind}/${id}/videos`, { language: 'en-US' }));
     const type = (v: any) => (v.type === 'Trailer' ? 0 : v.type === 'Teaser' ? 1 : 2);
-    const lang = (v: any) => (v.iso_639_1 === langShort ? 0 : v.iso_639_1 === 'en' ? 1 : 2);
-    // trailers and teasers before other videos; among them the profile's language first (a French
-    // teaser before an English trailer), then the kind
     const clip = (v: any) => (type(v) < 2 ? 0 : 1);
-    return [...new Set(list.sort((a, b) => clip(a) - clip(b) || lang(a) - lang(b) || type(a) - type(b)).map((v) => `https://www.youtube.com/watch?v=${v.key}`))].slice(0, 5);
+    const lang = (v: any) => (v.iso_639_1 === langShort ? 0 : v.iso_639_1 === 'en' ? 1 : 2);
+    const dub = (v: any) => (langShort === 'en' || v.iso_639_1 !== langShort ? 1 : dubbing(String(v.name || '')));
+    const best = (v: any) => clip(v) === 0 && lang(v) === 0 && dub(v) < 2;
+    if (kind === 'tv' && !list.some(best)) {
+      const show = await this.get<any>(`/tv/${id}`).catch(() => null);
+      const last = Number(show?.number_of_seasons) || 0;
+      if (last > 0) list = [...list, ...yt(await this.get<any>(`/tv/${id}/season/${last}/videos`, params).catch(() => null))];
+    }
+    // trailers and teasers before other videos; among them the profile's language first (a French
+    // teaser before an English trailer), dubbed before subtitled, then the kind
+    list.sort((a, b) => clip(a) - clip(b) || lang(a) - lang(b) || dub(a) - dub(b) || type(a) - type(b));
+    return [...new Set(list.map((v) => `https://www.youtube.com/watch?v=${v.key}`))].slice(0, 5);
   }
 
   async collection(id: number): Promise<TmdbCollection> {
@@ -209,4 +224,12 @@ export class Tmdb {
     const r = await this.get<any>(`/tv/${tvId}/season/${season}`);
     return this.parse('season', r);
   }
+}
+
+/** dubbed (0), not said (1) or subtitled (2), from a video's title ("[VF]", "VOSTFR", "OmU", "subtitulado"…) */
+const SUBBED = /\b(vost\w*|vose|vosi|vos|omu|ov|sub|subs|subbed|subtitled|subtitulad[oa]|sottotitolat[oa]|legendado|sous[- ]?titr\w*|untertitel\w*)\b/i;
+const DUBBED = /\b(vf|vff|vfq|version fran[cç]aise|doubl[ée]e?|dubbed|doblad[oa]|castellano|doppiat[oa]|dublado|deutsch|synchronisiert)\b/i;
+function dubbing(title: string): number {
+  if (SUBBED.test(title)) return 2;
+  return DUBBED.test(title) ? 0 : 1;
 }

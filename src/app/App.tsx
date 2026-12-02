@@ -6,6 +6,7 @@ import { Shell } from '@/ui/Shell';
 import { VoiceControl } from '@/ui/voice/VoiceControl';
 import { Sheet } from '@/ui/components/Overlay';
 import { t } from '@/core/i18n';
+import { IcArrowLeft, IcPower } from '@/ui/icons';
 import { quitApp } from './services';
 import { hideSplash } from './splash';
 
@@ -53,10 +54,20 @@ export function App() {
 function ExitConfirm() {
   const close = () => useApp.setState({ exitAsk: false });
   return (
-    <Sheet title={t('app.exitTitle')} onClose={close} bottom={false}>
-      <div className="btn-row" data-row>
-        <button className="btn" data-f data-autofocus onClick={close}>{t('common.cancel')}</button>
-        <button className="btn primary" data-f onClick={() => void quitApp()}>{t('app.exit')}</button>
+    <Sheet onClose={close} bottom={false} className="exit-sheet">
+      <div className="exit-mark">
+        <LogoMark />
+      </div>
+      <h3>{t('app.exitTitle')}</h3>
+      <div className="exit-actions" data-row>
+        <button className="btn" data-f data-autofocus onClick={close}>
+          <IcArrowLeft />
+          {t('common.cancel')}
+        </button>
+        <button className="btn exit-quit" data-f onClick={() => void quitApp()}>
+          <IcPower />
+          {t('app.exit')}
+        </button>
       </div>
     </Sheet>
   );

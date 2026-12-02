@@ -494,7 +494,8 @@ pub fn xtream_episodes(
         Value::Array(items) => items
             .into_iter()
             .enumerate()
-            .map(|(i, v)| (i.to_string(), v))
+            // a list of seasons: the first one is season 1 (index 0 used to merge seasons 1 and 2)
+            .map(|(i, v)| ((i + 1).to_string(), v))
             .collect(),
         _ => return Err("Liste des épisodes absente".into()),
     };
@@ -508,14 +509,14 @@ pub fn xtream_episodes(
             Value::Object(m) => m.into_iter().map(|(_, v)| v).collect(),
             _ => continue,
         };
-        for row in rows {
+        for (k, row) in rows.into_iter().enumerate() {
             let id = string(&row["id"]);
             if id.is_empty() {
                 continue;
             }
             let label = crate::text::clean_name(&string(&row["title"]));
             let label = prefix.replace(&label, "");
-            let n = number(&row["episode_num"]).unwrap_or((episodes.len() + 1) as f64);
+            let n = number(&row["episode_num"]).unwrap_or((k + 1) as f64);
             let mut ep = json!({"id":format!("{source}:e:{id}"),"seriesId":series,"sourceId":source,"extId":id,
                 "season":number(&row["season"]).or_else(||season.parse::<f64>().ok().filter(|v|*v!=0.)).unwrap_or(1.),"episode":n,
                 "title":if label.is_empty(){format!("Épisode {n}")}else{label.into_owned()},

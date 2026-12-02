@@ -572,8 +572,13 @@ export function Player({ req }: { req: PlayRequest }) {
     if (!cur || !s) return;
     const n = await nextEpisode(req.seriesId, cur);
     setNextEp(null);
+    // moving on to the next one (even before the credits end): this episode counts as seen
+    if (mode === 'vod') {
+      persist({ ...stRef.current, status: 'ended' });
+      lastPos.current = -1;
+    }
     if (n) playStore(await playEpisodeRequest(s, n, 0));
-  }, [req, playStore]);
+  }, [req, playStore, mode, persist]);
 
   useEffect(() => {
     if (!nextEp) return;

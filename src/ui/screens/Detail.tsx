@@ -20,6 +20,7 @@ import { openMovie, openSeries, playEpisode, playMovie, prioritizeEnrichment } f
 import { loadVodInfoIfNeeded, loadXtreamEpisodesIfNeeded } from '../episodes';
 import { actorPhoto } from '@/core/enrich/people';
 import { TrailerBg, useTrailers } from '../components/Trailer';
+import { focusEl } from '../spatial';
 
 export function Detail({ kind, id }: { kind: 'movie' | 'series'; id: string }) {
   const item = useLiveQuery(() => (kind === 'movie' ? db.movies.get(id) : db.series.get(id)), [kind, id]);
@@ -117,9 +118,9 @@ function useGroupLangs(kind: 'movie' | 'series', it: Movie | Series) {
   }, [kind, it.groupKey, it.langs?.join(), it.subs?.join()]);
 }
 
-function HeroBlock({ it, langs, fav, variants, series, resumeLabel, playable, progress, select }: {
+function HeroBlock({ it, langs, fav, variants, series, resumeLabel, playMode, playable, progress, select }: {
   it: Movie | Series; langs?: {audio:string[];subs:string[]}; fav:boolean; variants?:number; series?:boolean;
-  resumeLabel?:string | null; playable?:boolean; progress?: WatchState; select:(cmd:string)=>void;
+  resumeLabel?:string | null; playMode?:string | null; playable?:boolean; progress?: WatchState; select:(cmd:string)=>void;
 }) {
   const profile = useApp(s => s.profile)!;
   const trailers = useTrailers(series ? 'series' : 'movie', it);
@@ -128,12 +129,27 @@ function HeroBlock({ it, langs, fav, variants, series, resumeLabel, playable, pr
     const pairs = (languages?:string[]) => (languages || []).map(l => [l, flagOf(l)]);
     return detail_header(JSON.stringify({item:{...it,votes:it.imdbVotes ? it.imdbVotes.toLocaleString()+' votes' : undefined},
       audio:pairs(langs?.audio), subs:pairs(langs?.subs), prefs:prefs.audio, subPrefs:prefs.subs, hasLangs:!!langs,
-      fav, variants, series, resumeLabel, playable, progress},
+      fav, variants, series, resumeLabel, playMode, playable, progress},
       ['item','year','title','logo','durationSec','certAge','cert','imdbRating','rating','votes','genres','plot','director','cast','trailer',
-       'audio','subs','prefs','subPrefs','hasLangs','fav','variants','series','resumeLabel','playable','progress','completed','durationSec','positionSec']),
+       'audio','subs','prefs','subPrefs','hasLangs','fav','variants','series','resumeLabel','playMode','playable','progress','completed','durationSec','positionSec']),
        profile.lang);
-  }, [it, langs, fav, variants, series, resumeLabel, playable, progress, profile]);
-  return <section className="detail-hero"><div className="bg">
+  }, [it, langs, fav, variants, series, resumeLabel, playMode, playable, progress, profile]);
+  // the remote starts on Lecture / Reprendre. A series' button stays disabled until its episodes are
+  // known, so the page's first focus lands on Back: move it to Lecture as soon as it can be pressed
+  // (once per page, and only while the remote hasn't gone anywhere else)
+  const ref = useRef<HTMLElement>(null);
+  const autoPlayFocus = useRef(false);
+  useEffect(() => {
+    if (autoPlayFocus.current) return;
+    const play = ref.current?.querySelector<HTMLButtonElement>('[data-cmd="play"]');
+    if (!play || play.disabled) return;
+    autoPlayFocus.current = true;
+    const page = ref.current!.closest('.stack-page');
+    const active = document.activeElement;
+    if (active === play) return;
+    if (!active || active === document.body || !page?.contains(active) || active.classList.contains('back-btn')) focusEl(play, false);
+  }, [html]);
+  return <section className="detail-hero" ref={ref}><div className="bg">
     <Img srcs={[resizeTmdb(it.backdrop, 'w1280'), it.poster]} eager label={it.title} /><TrailerBg urls={trailers} />
   </div><RustView className="content" html={html} onCommand={select} /></section>;
 }
@@ -186,7 +202,7 @@ function SeriesDetail({ s }: { s: Series }) {
   const watch = useLiveQuery(() => db.watch.where('profileId').equals(profile.id).filter(w => w.seriesId === s.id).toArray(), [profile.id, s.id]);
   const [season, setSeason] = useState<number | null>(null);
   const recos = useRecommendations('series', s);
-  const panel = useMemo((): {html:string;season:number|null;count:number;id:string|null;at:number;label:string|null} =>
+  const panel = useMemo((): {html:string;season:number|null;count:number;id:string|null;at:number;label:string|null;mode:string} =>
     JSON.parse(series_panel(JSON.stringify({title:s.title,backdrop:s.backdrop,episodes:episodes || [], watch:watch || [],
       similar:recos?.items || [], season,tab,loading},
       ['title','backdrop','episodes','watch','similar','season','tab','loading','id','episode','still','durationSec','plot',
@@ -202,7 +218,7 @@ function SeriesDetail({ s }: { s: Series }) {
   }, [panel.id, panel.season, panel.count, tab]);
   return <div style={{paddingBottom:40}}>
     <BackButton />
-    <HeroBlock it={s} langs={langs} fav={fav} series playable={!!panel.id} resumeLabel={panel.label} select={cmd => {
+    <HeroBlock it={s} langs={langs} fav={fav} series playable={!!panel.id} resumeLabel={panel.label} playMode={panel.mode} select={cmd => {
       if (cmd === 'favorite') toggleFav();
       if (cmd === 'play' && panel.id) void playEpisode(s.id, panel.id, panel.at);
     }} />

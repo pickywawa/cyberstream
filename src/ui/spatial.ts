@@ -60,6 +60,7 @@ function scopeItems(scope: Element): HTMLElement[] {
 
 export function focusEl(el: HTMLElement | null | undefined, scroll = true) {
   if (!el) return;
+  const prev = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement.getBoundingClientRect() : null;
   el.focus({ preventScroll: true });
   if (!scroll) return;
   // the featured banner sits at the top of its page: show it whole (back up from the rows below)
@@ -77,8 +78,15 @@ export function focusEl(el: HTMLElement | null | undefined, scroll = true) {
     if (dx) strip.scrollBy({ left: dx, behavior: smooth ? 'smooth' : 'auto' });
     return;
   }
-  // Home's shelves: the focused card's row is centred vertically on screen (better view of the row)
-  const block = el.closest('.home-shelves') ? 'center' : 'nearest';
+  // Home's shelves: the focused card's row is centred vertically on screen (better view of the row),
+  // except when that would scroll against the move: going down to a card still in the upper half of
+  // the screen (or up to one in the lower half), the page stays put unless the card is cut off
+  let block: ScrollLogicalPosition = el.closest('.home-shelves') ? 'center' : 'nearest';
+  if (block === 'center' && prev) {
+    const r = el.getBoundingClientRect();
+    const off = r.top + r.height / 2 - window.innerHeight / 2;
+    if ((r.top > prev.bottom - 1 && off < 0) || (r.bottom < prev.top + 1 && off > 0)) block = 'nearest';
+  }
   el.scrollIntoView({ block, inline: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
 }
 function scrollParent(el: HTMLElement): HTMLElement | null {

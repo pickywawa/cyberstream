@@ -458,6 +458,8 @@
   "detail.similar": "मिलते-जुलते टाइटल",
   "detail.season": "सीज़न {n}",
   "detail.seasonCount": "{n} एपिसोड का सीज़न",
+  "detail.seasonDone": "सीज़न पूरा हुआ",
+  "detail.watched": "देखा गया",
   "detail.episode": "एपिसोड {n}",
   "detail.cast": "कलाकार",
   "detail.director": "निर्देशक",

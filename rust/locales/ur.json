@@ -458,6 +458,8 @@
   "detail.similar": "ملتے جلتے عنوانات",
   "detail.season": "سیزن {n}",
   "detail.seasonCount": "{n} اقساط کا سیزن",
+  "detail.seasonDone": "سیزن مکمل",
+  "detail.watched": "دیکھا گیا",
   "detail.episode": "قسط {n}",
   "detail.cast": "اداکار",
   "detail.director": "ہدایت کار",

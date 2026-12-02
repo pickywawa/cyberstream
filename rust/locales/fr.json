@@ -458,6 +458,8 @@
   "detail.similar": "À voir aussi",
   "detail.season": "Saison {n}",
   "detail.seasonCount": "Saison de {n} épisodes",
+  "detail.seasonDone": "Saison terminée",
+  "detail.watched": "Vu",
   "detail.episode": "Épisode {n}",
   "detail.cast": "Avec",
   "detail.director": "Réalisation",

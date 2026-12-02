@@ -38,14 +38,23 @@ it('resumes the right series entry and skips completed, recently hidden and shor
     {...row,key:'hidden'},{...row,key:'short',positionSec:2}];
   expect(JSON.parse(resume_plan(JSON.stringify(rows),'{"hidden":7}'))).toEqual([[0,false],[1,true]]);
 });
-it('opens the successor across seasons while keeping the last-watched season available', () => {
+it('opens the successor across seasons, on the season of the episode to watch', () => {
   const ep=(id:string,season:number)=>({id,title:'Episode 1',episode:1,season});
   const data={title:'Saga',episodes:[ep('a',1),ep('b',2)],watch:[{itemId:'a',completed:true,updatedAt:5}],similar:[],season:null,tab:'episodes',loading:false};
   const p=JSON.parse(series_panel(JSON.stringify(data),'fr'));
-  expect([p.id,p.at,p.season,p.label]).toEqual(['b',0,1,'S2 E1']);
-  expect(p.html).toContain('data-ep="a"');
-  const header=detail_header(JSON.stringify({item:{title:'Saga',cast:['A'],imdbRating:8.3,certAge:12},playable:true,series:true,resumeLabel:p.label}),'fr');
-  expect(header).toContain('S2 E1');expect(header).toContain('IMDb');expect(header).toContain('-12');
+  expect([p.id,p.at,p.season,p.label,p.mode]).toEqual(['b',0,2,'S2 E1','next']);
+  expect(p.html).toContain('data-ep="b"');expect(p.html).toContain('Saison 1');expect(p.html).toContain('Saison 2');
+  const header=detail_header(JSON.stringify({item:{title:'Saga',cast:['A'],imdbRating:8.3,certAge:12},playable:true,series:true,resumeLabel:p.label,playMode:p.mode}),'fr');
+  expect(header).toContain('Lecture');expect(header).toContain('S2 E1');expect(header).toContain('IMDb');expect(header).toContain('-12');
+});
+it('marks seen episodes and ends the season after the last one', () => {
+  const ep=(id:string,n:number)=>({id,title:'Episode',episode:n,season:1});
+  const data={title:'Saga',episodes:[ep('a',1),ep('b',2)],watch:[{itemId:'a',completed:true,updatedAt:1},{itemId:'b',completed:true,updatedAt:2}],similar:[],season:null,tab:'episodes',loading:false};
+  const p=JSON.parse(series_panel(JSON.stringify(data),'fr'));
+  expect([p.id,p.mode]).toEqual(['a','done']);
+  expect(p.html).toContain('ep-seen');
+  const header=detail_header(JSON.stringify({item:{title:'Saga'},playable:true,series:true,resumeLabel:p.label,playMode:p.mode}),'fr');
+  expect(header).toContain('Saison terminée');
 });
 it('shows restart only inside the channel catch-up window', () => {
   const ch=JSON.stringify({name:'Demo',catchupDays:1,catchupMode:'xc'});

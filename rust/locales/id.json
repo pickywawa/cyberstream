@@ -458,6 +458,8 @@
   "detail.similar": "Judul serupa",
   "detail.season": "Musim {n}",
   "detail.seasonCount": "Musim dengan {n} episode",
+  "detail.seasonDone": "Musim selesai",
+  "detail.watched": "Sudah ditonton",
   "detail.episode": "Episode {n}",
   "detail.cast": "Pemeran",
   "detail.director": "Sutradara",
